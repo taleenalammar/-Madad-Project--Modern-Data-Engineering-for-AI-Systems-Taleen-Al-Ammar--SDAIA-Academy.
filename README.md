@@ -70,7 +70,7 @@ The data is synthetic and is created inside the notebook: a first batch of 12 re
 | `event_id` | The event. The same event can be sent again under a new arrival ID. |
 | `arrival_id` | One incoming record. Every arrival has its own ID. |
 | `event_time` / `arrival_time` | When the event happened / when it reached the system. |
-| `event_type` / `warehouse` | Checked by the data contract. Allowed: CREATED, SHIPPED, DELIVERED and N, S. |
+| `event_type` / `warehouse` | Checked by the data contract. Allowed: CREATED, SHIPPED, DELIVERED and N (North), S (South). |
 
 **Tools:** Google Colab (CPU), PySpark 4.0.1, Delta Lake 4.0.0, Spark Structured Streaming.
 
@@ -92,7 +92,7 @@ The data is synthetic and is created inside the notebook: a first batch of 12 re
 | 3 | Streaming with a checkpoint | 2 then 3 new rows; rerun with the same checkpoint reads 0 | Day 3, first cell |
 | 3 | Batch vs streaming check | 17 = 12 valid + 3 quarantined + 2 replays; same events and Gold values | Day 3, second cell |
 
-**Gold at 09:00 UTC:**
+**Final Gold at 09:00 UTC (after Day 3):**
 
 | Day | Order | Known events | Shipped | Delivered |
 | --- | --- | ---: | ---: | ---: |
@@ -102,7 +102,7 @@ The data is synthetic and is created inside the notebook: a first batch of 12 re
 | 11 Nov | O4 | 2 | 1 | 0 |
 | 11 Nov | O5 | 2 | 1 | 0 |
 
-O3 has only one known event because its shipment arrived at exactly 09:00.
+O3 has only one known event because its shipment arrived at exactly 09:00. O5 changed from 1 to 2 known events after Day 3, because its shipment E14 arrived at 08:59.
 
 **Key decisions:**
 
@@ -122,7 +122,7 @@ O3 has only one known event because its shipment arrived at exactly 09:00.
   "latest_arrival_utc": "2026-11-11T08:59:00Z",
   "late_or_equal_at_09": 2,
   "max_arrival_delay_minutes": 70.0,
-  "transform_wall_seconds": 74.54,
+  "transform_wall_seconds": 84.75,
   "batch_stream_match": true,
   "bulk_single_match": true
 }
@@ -132,12 +132,12 @@ The technical self-check at the end of the notebook verified **65 / 65** automat
 
 ## Where to find the evidence
 
-All evidence is visible in [`notebooks/Madad.ipynb`](notebooks/Madad.ipynb):
+All evidence is visible in [`notebooks/Madad.ipynb`](notebooks/Madad.ipynb), from one clean run in a fresh Colab runtime:
 
 - **Day 2 rejection and recovery:** output of the third Day 2 cell (`Expected failure` followed by `PASS`).
-- **Day 3 rerun with zero new rows:** output of the first Day 3 cell (`same checkpoint reread 0; 17 Bronze arrivals`).
+- **Day 3 rerun with zero new rows:** output of the first Day 3 cell (`streamed input rows [2, 3]; same checkpoint reread 0; 17 Bronze arrivals`).
 - **Quality report:** output of the second Day 3 cell.
-- **Explanations of A16 and E15:** text cells right after Day 3.
+- **Explanations of A16, E15 and file rereads:** text cells right after Day 3.
 - **Technical self-check report:** the last text cell of the notebook.
 
 ## What I learned
@@ -164,6 +164,6 @@ notebooks/
 └── Madad.ipynb
 ```
 
-## Credits
+## Training program and credits
 
 Built during the **Modern Data Engineering for AI Systems (AE-306)** program at [SDAIA Academy](https://github.com/SDAIAAcademy), December 2026. The starter notebook and synthetic data come from the [Madad workshop](https://github.com/almiyead-rgb/madad-ae306-data-engineering-labs) by Meaad Al-Marri. The notes, explanations and results are my own.
